@@ -7,6 +7,7 @@ Local-first placement auditor and Model Context Protocol (MCP) server for Google
 [![PyPI version](https://img.shields.io/pypi/v/tubesentry.svg)](https://pypi.org/project/tubesentry/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue.svg)](https://www.python.org/)
+[![M8ven Verified](https://m8ven.ai/badge/mcp/flovv-tubesentry-vkj518?v=8dc4fcf3c83d08d489cf708727c98799&variant=verified)](https://m8ven.ai/mcp/flovv-tubesentry-vkj518?s=readme)
 
 **Documentation:** [https://flovv.github.io/tubesentry/](https://flovv.github.io/tubesentry/)
 
