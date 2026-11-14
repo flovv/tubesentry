@@ -64,7 +64,7 @@ def audit_placements(
             gemini_api_key=gemini_api_key,
         )
     elif (
-        effective_key
+        api_key
         or export_exclusions_csv
         or export_65k_shield_csv
         or export_html_deck
