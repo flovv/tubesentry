@@ -47,17 +47,15 @@ def dispatch_pro_audit(
             "🔒 TubeSentry Pro is required to unlock all flagged channels, generate the 65,000-channel "
             "Google Ads Editor exclusion file, batch-enrich unknown channels, and compile the HTML deck.\n"
             "To install the Pro binary:\n"
-            "    >>> import tubesentry as ts\n"
-            "    >>> ts.install_pro(api_key='TS_PRO_...')\n"
-            "Or run CLI:\n"
-            "    $ tubesentry auth --key TS_PRO_...\n"
+            "    1. Download the wheel (.whl) from Polar Customer Portal: https://polar.sh/spotlift/portal\n"
+            "    2. Run: tubesentry auth --key tube_-... --wheel path/to/tubesentry_pro-*.whl\n"
             "Obtain a key at https://buy.polar.sh/polar_cl_lRuifr3uJS0LR0k6frhg3JEKBRZNQq75hv7cS2am9cX"
         )
 
     effective_key = api_key or os.getenv("TUBESENTRY_API_KEY", "")
     if not effective_key:
         raise ProLicenseError(
-            "🔒 TubeSentry Pro license key required. Pass `api_key='TS_PRO_...'` or set TUBESENTRY_API_KEY.\n"
+            "🔒 TubeSentry Pro license key required. Pass `api_key='tube_-...'` or set TUBESENTRY_API_KEY.\n"
             "Obtain a key at https://buy.polar.sh/polar_cl_lRuifr3uJS0LR0k6frhg3JEKBRZNQq75hv7cS2am9cX"
         )
 

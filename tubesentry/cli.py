@@ -164,7 +164,13 @@ def auth(
         None,
         "--key",
         "-k",
-        help="TubeSentry Pro license key from Polar.sh (e.g. 'TS_PRO_...').",
+        help="TubeSentry Pro license key from Polar.sh (e.g. 'tube_-...').",
+    ),
+    wheel: Path | None = typer.Option(
+        None,
+        "--wheel",
+        "-w",
+        help="Path to downloaded tubesentry_pro .whl file from Polar Customer Portal.",
     ),
 ) -> None:
     """Validates a Polar.sh license key and installs/activates TubeSentry Pro."""
@@ -174,7 +180,7 @@ def auth(
 
     console.print("[bold blue][*] Validating license key with Polar.sh...[/bold blue]")
     try:
-        success = install_pro(license_key)
+        success = install_pro(license_key, local_path=str(wheel) if wheel else None)
         if success:
             console.print(
                 "[bold green][OK] License validated successfully! TubeSentry Pro is active.[/bold green]"

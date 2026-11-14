@@ -63,8 +63,16 @@ def audit_placements(
             ad_text=ad_text,
             gemini_api_key=gemini_api_key,
         )
-    elif export_exclusions_csv or export_65k_shield_csv or export_html_deck or ad_url or ad_text:
-        # If caller specifically requested Pro exports without Pro/license, route through dispatcher to surface upgrade error
+    elif (
+        effective_key
+        or export_exclusions_csv
+        or export_65k_shield_csv
+        or export_html_deck
+        or ad_url
+        or ad_text
+    ):
+        # If caller provided a license key or requested Pro exports without Pro installed,
+        # route through dispatcher to surface ProFeatureNotInstalledError instead of silently falling back.
         summary_report = dispatch_pro_audit(
             df=df,
             target_languages=langs,

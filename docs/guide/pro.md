@@ -27,11 +27,12 @@ Compiles a standalone, single-file interactive presentation deck containing:
 ## Licensing & Activation
 
 Obtain an instant license key directly via [Polar Checkout](https://buy.polar.sh/polar_cl_lRuifr3uJS0LR0k6frhg3JEKBRZNQq75hv7cS2am9cX):
-* **Single Audit Pass:** €199 (unmasks all channels for a single campaign).
-* **Agency Monthly:** €499/mo (unlimited unmasked audits, white-label decks, and automated exclusion shields).
+* **TubeSentry Pro (Monthly):** $199/mo (unlimited unmasked audits, 250k channel registry, 65k exclusion shields, and interactive HTML pitch decks).
 
 [![Buy TubeSentry Pro on Polar](https://img.shields.io/badge/Polar.sh-Buy%20TubeSentry%20Pro-0062FF?style=for-the-badge&logo=polar&logoColor=white)](https://buy.polar.sh/polar_cl_lRuifr3uJS0LR0k6frhg3JEKBRZNQq75hv7cS2am9cX)
 
 ```bash
-tubesentry auth --key TS_PRO_YOUR_POLAR_KEY
+# Download your platform wheel (.whl) from the Polar Customer Portal:
+# https://polar.sh/spotlift/portal
+tubesentry auth --key tube_-XXXX-XXXX-XXXX --wheel path/to/tubesentry_pro-*.whl
 ```

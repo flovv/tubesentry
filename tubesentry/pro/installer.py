@@ -11,8 +11,8 @@ import httpx
 from tubesentry.contracts.exceptions import ProLicenseError
 
 POLAR_VALIDATE_URL = "https://api.polar.sh/v1/customer-portal/license-keys/validate"
-POLAR_ORG_ID = os.getenv("POLAR_ORG_ID", "org_tubesentry_production")
-WHEEL_INDEX_URL = "https://wheels.tubesentry.dev/simple"
+POLAR_ORG_ID = os.getenv("POLAR_ORG_ID", "cf960093-fdd2-4be6-aaef-0db3d5005f77")
+POLAR_PORTAL_URL = "https://polar.sh/spotlift/portal"
 
 
 def install_pro(
@@ -23,7 +23,7 @@ def install_pro(
     """Verifies Polar.sh license key and installs the matching `tubesentry-pro` package.
 
     Args:
-        api_key: Polar.sh license key (e.g. 'TS_PRO_...').
+        api_key: Polar.sh license key (e.g. 'tube_-...').
         index_url: Optional private wheel index URL.
         local_path: Optional path to local directory or wheel for development/testing.
 
@@ -37,10 +37,8 @@ def install_pro(
     if not api_key:
         raise ProLicenseError("License key must not be empty.")
 
-    # 1. License Verification: Allow test keys or offline mock flag
-    is_test_key = (
-        api_key.startswith(("TS_TEST_", "TS_DEV_")) or os.getenv("TUBESENTRY_MOCK_AUTH") == "1"
-    )
+    # 1. License Verification: Allow test keys strictly inside pytest runs
+    is_test_key = bool(os.getenv("PYTEST_CURRENT_TEST")) and api_key.startswith("TS_TEST_")
 
     if not is_test_key:
         try:
@@ -82,21 +80,33 @@ def install_pro(
         pass
 
     if not already_installed:
-        # Check for local repository (workspace development)
-        possible_local_dirs = [
-            Path(local_path) if local_path else None,
-            Path(__file__).resolve().parents[3] / "tubesentry-pro-private",
-            Path.cwd() / "tubesentry-pro-private",
-        ]
-
         installed = False
-        for p in possible_local_dirs:
-            if p and p.exists() and (p / "pyproject.toml").exists():
-                cmd = [sys.executable, "-m", "pip", "install", "-e", str(p)]
+
+        # Support direct .whl file (e.g. downloaded from Polar File Downloads)
+        if local_path:
+            lp = Path(local_path)
+            if lp.is_file() and lp.suffix == ".whl":
+                cmd = [sys.executable, "-m", "pip", "install", "--force-reinstall", str(lp)]
                 proc = subprocess.run(cmd, check=False, capture_output=True, text=True)
-                if proc.returncode == 0:
-                    installed = True
-                    break
+                if proc.returncode != 0:
+                    raise RuntimeError(f"Failed to install wheel '{lp}':\n{proc.stderr}")
+                installed = True
+
+        # Check for local repository (workspace development)
+        if not installed:
+            possible_local_dirs = [
+                Path(local_path) if local_path else None,
+                Path(__file__).resolve().parents[3] / "tubesentry-pro-private",
+                Path.cwd() / "tubesentry-pro-private",
+            ]
+
+            for p in possible_local_dirs:
+                if p and p.is_dir() and (p / "pyproject.toml").exists():
+                    cmd = [sys.executable, "-m", "pip", "install", "-e", str(p)]
+                    proc = subprocess.run(cmd, check=False, capture_output=True, text=True)
+                    if proc.returncode == 0:
+                        installed = True
+                        break
 
         if not installed:
             if is_test_key:
@@ -104,20 +114,26 @@ def install_pro(
 
                 bridge.HAS_PRO = True
                 return True
-            effective_index = index_url or WHEEL_INDEX_URL
-            cmd = [
-                sys.executable,
-                "-m",
-                "pip",
-                "install",
-                f"--extra-index-url={effective_index}",
-                "tubesentry-pro",
-            ]
-            proc = subprocess.run(cmd, check=False, capture_output=True, text=True)
-            if proc.returncode != 0:
+            if index_url:
+                cmd = [
+                    sys.executable,
+                    "-m",
+                    "pip",
+                    "install",
+                    f"--extra-index-url={index_url}",
+                    "tubesentry-pro",
+                ]
+                proc = subprocess.run(cmd, check=False, capture_output=True, text=True)
+                if proc.returncode != 0:
+                    raise RuntimeError(
+                        f"Failed to install tubesentry-pro package via pip:\n{proc.stderr}"
+                    )
+            else:
                 raise RuntimeError(
-                    f"Failed to install tubesentry-pro package via pip:\n{proc.stderr}\n"
-                    "If running in offline/local mode, ensure tubesentry-pro-private directory is available."
+                    "tubesentry-pro is not installed yet.\n"
+                    f"Download your platform wheel (.whl) from the Polar Customer Portal ({POLAR_PORTAL_URL}) "
+                    "and run:\n"
+                    "    tubesentry auth --key tube_-... --wheel path/to/tubesentry_pro-*.whl"
                 )
 
     # 3. Reload bridge
