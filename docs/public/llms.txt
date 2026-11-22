@@ -39,7 +39,7 @@ tubesentry audit where_ads_showed.csv --lang de,en --cpa 45.0
 tubesentry mcp
 
 # Activate Pro license
-tubesentry auth --key TS_PRO_...
+tubesentry auth --key tube_-XXXX-XXXX-XXXX --wheel path/to/tubesentry_pro-*.whl
 ```
 
 ## Python API
@@ -50,5 +50,5 @@ report = ts.audit_placements("where_ads_showed.csv", target_languages=["de", "en
 print(f"Total Wasted Spend: €{report.total_wasted_spend:,.2f} ({report.wasted_spend_percentage:.1f}%)")
 ```
 
-Full details and MCP tool schemas: https://tubesentry.dev/llms-full.txt
+Full details and MCP tool schemas: https://flovv.github.io/tubesentry/llms-full.txt
 License: MIT (Public Core) / Commercial Proprietary (TubeSentry Pro via Polar.sh)

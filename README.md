@@ -227,9 +227,9 @@ tubesentry skill show
 | Waste category breakdown and percentage | Yes | Yes |
 | Impression-weighted quality score (1-10) | Yes | Yes |
 | Worst-offender channel reporting | Top 25 unmasked | All unmasked |
-| Bundled waste seed database | 2,500 channels | 250,000-channel registry |
+| Bundled waste seed database | Curated seed channels + heuristics | Curated seed DB + Parquet index & SQLite cache |
 | Channel metadata resolution | Local heuristics | 50-ID batch YouTube API v3 enricher |
-| Google Ads 65,000 exclusion shield CSV | No | Yes (`google_ads_65k_full_shield.csv`) |
+| Google Ads Editor exclusion CSV | No | Yes (reactive & 65k-capped exclusion CSVs) |
 | DV360 SDF exclusion chunks | No | Yes (10,000-row SDF blocks) |
 | Creative targeting fit engine | Core matching | Multimodal creative profiler |
 | Client HTML presentation deck | No | Yes (single-file HTML report) |
@@ -238,12 +238,12 @@ tubesentry skill show
 
 ## Pro Activation
 
-Single audit passes and agency licenses are available via [Polar](https://buy.polar.sh/polar_cl_lRuifr3uJS0LR0k6frhg3JEKBRZNQq75hv7cS2am9cX).
+TubeSentry Pro (Monthly, $199/mo) is available via [Polar](https://buy.polar.sh/polar_cl_lRuifr3uJS0LR0k6frhg3JEKBRZNQq75hv7cS2am9cX).
 
-Activate via CLI:
+After purchasing, download your platform wheel (`.whl`) from the [Polar Customer Portal](https://polar.sh/spotlift/portal) and activate via CLI:
 
 ```bash
-tubesentry auth --key TS_PRO_YOUR_POLAR_KEY
+tubesentry auth --key tube_-XXXX-XXXX-XXXX --wheel path/to/tubesentry_pro-*.whl
 ```
 
 Or via Python:
@@ -251,7 +251,7 @@ Or via Python:
 ```python
 import tubesentry as ts
 
-ts.install_pro(api_key="TS_PRO_...")
+ts.install_pro(api_key="tube_-XXXX-XXXX-XXXX", local_path="path/to/tubesentry_pro-*.whl")
 ```
 
 ---

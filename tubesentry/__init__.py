@@ -15,7 +15,7 @@ from tubesentry.pro.bridge import dispatch_pro_audit, is_pro_available
 from tubesentry.pro.installer import install_pro
 from tubesentry.skills import get_bundled_skill_path, get_bundled_skill_text, install_skill
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 
 def audit_placements(

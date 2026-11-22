@@ -1,14 +1,16 @@
-# Zero-Upload Browser WASM Auditor (`tubesentry.dev/audit`)
+# Zero-Upload Browser WASM Auditor (Coming Soon)
 
-For agency media buyers and PPC analysts on restricted corporate laptops where terminal or Python access is locked down, **TubeSentry** provides a 100% client-side WebAssembly auditor powered by Pyodide and DuckDB-WASM.
+> [!NOTE]
+> The client-side WebAssembly dropzone (Pyodide + DuckDB-WASM) is currently on the **roadmap** and not yet live.
+> Today, you can run 100% local audits immediately via the Python CLI or MCP server:
+>
+> ```bash
+> pip install tubesentry
+> tubesentry demo
+> tubesentry audit where_ads_showed.csv --lang de,en
+> ```
 
-## Privacy Guarantee: 100% Local Execution
-* **Zero Cloud Upload:** Your Google Ads / DV360 CSV never leaves your browser sandbox.
-* **No Server Storage:** Client data and financial spend figures are processed locally in memory.
-* **Instant Processing:** Parses and audits 50,000 placements in $<200\text{ms}$.
-
-## Workflow
-1. Drag and drop your Google Ads *"Where ads showed"* CSV export into the dropzone.
-2. The WebAssembly engine scans the file, matches channels against the embedded intelligence database, and renders an instant interactive spend waterfall.
-3. Review your Top 25 worst offending channels and total wasted spend breakdown.
-4. Enter your TubeSentry Pro license key to unlock the 65,000-channel Google Ads Editor exclusion CSV and white-label client pitch deck.
+## Planned Browser Workflow
+* **Zero Cloud Upload:** Your Google Ads / DV360 CSV will stay inside your browser sandbox with no server storage.
+* **Instant Diagnostic:** Drag and drop a *"Where ads showed"* CSV export to review total wasted spend and your Top 25 worst offending channels.
+* **Pro Unlock:** Enter a TubeSentry Pro license key (`tube_-...`) to export Google Ads Editor exclusion lists and the interactive HTML audit deck.
