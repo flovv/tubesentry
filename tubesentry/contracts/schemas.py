@@ -93,6 +93,20 @@ class ExpectationVsRealityItem(BaseModel):
     alignment_status: Literal["ON_TARGET", "NEUTRAL", "MISALIGNED", "CRITICAL_WASTE"]
 
 
+class SampledVideoEvaluation(BaseModel):
+    """Relevance evaluation of a sampled YouTube video (title + description) against the target ICP."""
+    video_id: str
+    channel_id: str
+    channel_title: str = ""
+    video_title: str
+    video_description: str = ""
+    cost: float = 0.0
+    relevance_score: float = Field(..., ge=0.0, le=10.0)
+    alignment_bucket: Literal["ON_TARGET", "OFF_TOPIC", "WASTE"]
+    rationale: str
+    scoring_source: Literal["gemini", "heuristic"] = "heuristic"
+
+
 class CreativeAlignmentSummary(BaseModel):
     """Comparison of creative targeting expectations vs actual ad placement delivery."""
     profile: CreativeTargetingProfile
@@ -104,6 +118,14 @@ class CreativeAlignmentSummary(BaseModel):
     off_target_percentage: float = 0.0
     neutral_spend: float = 0.0
     neutral_percentage: float = 0.0
+    off_topic_spend: float = 0.0
+    off_topic_percentage: float = 0.0
+    waste_spend: float = 0.0
+    waste_percentage: float = 0.0
+    enriched_top_n_channels: int = 0
+    enriched_spend_coverage_pct: float = 0.0
+    sampled_video_evaluations: list[SampledVideoEvaluation] = Field(default_factory=list)
+    sampled_video_avg_score: float | None = None
     top_misaligned_channels: list[dict[str, Any]] = Field(default_factory=list)
     expectation_vs_reality: list[ExpectationVsRealityItem] = Field(default_factory=list)
     strategic_recommendations: list[str] = Field(default_factory=list)
