@@ -6,21 +6,25 @@
 
 ## Pro Features Overview
 
-### 1. Local Channel Intelligence Registry & SQLite Cache
-Pro combines a fast PyArrow/Parquet local channel lookup index with a persistent SQLite metadata cache, enabling sub-millisecond local classification and avoiding repeated YouTube Data API v3 quota usage across audits.
+### 1. Top-N Spend Enrichment & Sampled Video Content Verification
+In typical Google Ads placement reports, the top 300–500 channels account for 70%–85% of total spend. Pro prioritizes the **Top 500 spend channels** via 50-ID YouTube Data API v3 batch calls (only ~10 API calls) with a persistent SQLite cache, and samples recent videos via each channel's `UU...` uploads playlist (1 quota unit/channel) to score actual video titles and descriptions against your target audience.
+* **Why it matters:** Moves beyond binary blocklists to verify whether Google's algorithm actually reached your ICP (**On-Target** vs. **Off-Topic / Generic** vs. **Outright Waste**).
 
-### 2. Async 50-ID Batch YouTube Data API v3 Enricher
-For unrecognized long-tail channels, Pro uses an asynchronous batch enricher to fetch metadata (topics, languages, audience tags, avatar thumbnails) in 50-ID chunks with an embedded SQLite cache.
+### 2. Quality-Adjusted CPM (`qCPM`) & Curated Vendor Break-Even Math
+Computes **Nominal CPM**, **Effective `qCPM`**, **On-Target `qCPM`**, and your exact **Curated Vendor Break-Even Ceiling** (the maximum all-in CPM + curation fee premium before a third-party inclusion vendor loses money on pure waste reduction), alongside **VTC/EVC Attribution Inflation** and **2026 Platform Breakpoint** checks.
+* **Why it matters:** Gives CMOs objective unit-economics math to decide between reactive exclusions vs. paying 10%–15% curation vendor taxes.
 
-### 3. Google Ads 65,000-Cap Exclusion Exporter
-Google Ads enforces a strict hard limit of 65,000 placement exclusions at the account/MCC level. TubeSentry Pro ranks and caps flagged placements to output formatted CSVs (`google_ads_reactive_exclusions.csv` and `google_ads_65k_full_shield.csv`) ready for 1-click import into Google Ads Editor.
+### 3. Positive On-Target Inclusion Whitelists & Smart Exclusion Modes (`standalone` vs. `mcc`)
+* **Positive Whitelists (`--out-inclusions`):** Exports verified `ON_TARGET` channels into a clean Google Ads Editor inclusion CSV for high-precision campaigns without vendor media taxes.
+* **Standalone Mode (`--exclusion-mode standalone`):** Exports reactive-only exclusions split into **20,000-row pasteable chunks** (matching Google Ads' paste cap and protecting standalone 65,000-exclusion limits).
+* **MCC Mode (`--exclusion-mode mcc`):** Supports unified shared MCC exclusion lists up to Google's **250,000-placement** limit.
 
 ### 4. Interactive CFO / Client HTML Pitch Deck
 Compiles a standalone, single-file interactive presentation deck containing:
 * Executive KPI cards (Quality index, COPPA toddler exposure, 12-month run-rate recovery).
-* Chart.js interactive visualizations.
-* "Wall of Shame" visual thumbnail spotlights.
-* Creative Intent vs. Delivery Reality fit audit cards.
+* Quality-Adjusted CPM (`qCPM`) & Curated Vendor Break-Even Economics card.
+* 3-Bucket Targeting Quality bar (On-Target ICP / Off-Topic Generic / Outright Waste) + Sampled Video Content Verification table.
+* Chart.js visualizations and "Wall of Shame" visual thumbnail spotlights.
 
 ---
 

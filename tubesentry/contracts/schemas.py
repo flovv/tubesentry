@@ -12,6 +12,7 @@ WasteCategoryType = Literal[
     "FOREIGN_SCRIPT_LEAK",
     "AI_SLOP_CLICK_FARM",
     "PERFORMANCE_SINKHOLE",
+    "GVP_MOBILE_APP_LEAK",
 ]
 
 
@@ -131,6 +132,30 @@ class CreativeAlignmentSummary(BaseModel):
     strategic_recommendations: list[str] = Field(default_factory=list)
 
 
+class QualityEconomicsSummary(BaseModel):
+    """Quality-Adjusted CPM (qCPM / TrueCPM) and curated vendor break-even economics."""
+    nominal_cpm: float = 0.0
+    qualified_delivery_rate: float = 1.0
+    qualified_cpm: float = 0.0
+    on_target_cpm: float | None = None
+    curated_target_quality: float = 0.95
+    vendor_breakeven_multiplier: float = 1.0
+    vendor_breakeven_premium_pct: float = 0.0
+    gvp_mobile_app_spend: float = 0.0
+    gvp_mobile_app_percentage: float = 0.0
+
+
+class AttributionHealthSummary(BaseModel):
+    """View-Through / Engaged-View attribution inflation and 2026 platform breakpoint diagnostics."""
+    total_conversions: float = 0.0
+    view_through_conversions: float = 0.0
+    engaged_view_conversions: float = 0.0
+    vtc_evc_share_pct: float = 0.0
+    attribution_inflation_warning: bool = False
+    warning_message: str | None = None
+    platform_breakpoints_detected: list[str] = Field(default_factory=list)
+
+
 class AuditSummaryReport(BaseModel):
     """Comprehensive executive audit report generated from placement analysis."""
     total_placements_audited: int
@@ -152,6 +177,10 @@ class AuditSummaryReport(BaseModel):
     annualized_recoverable_runrate: float = 0.0
     exclusions_csv_path: str | None = None
     shield_65k_csv_path: str | None = None
+    inclusions_csv_path: str | None = None
+    exclusion_chunk_paths: list[str] = Field(default_factory=list)
     html_report_path: str | None = None
     upgrade_prompt: str | None = None
     creative_alignment: CreativeAlignmentSummary | None = None
+    quality_economics: QualityEconomicsSummary | None = None
+    attribution_health: AttributionHealthSummary | None = None

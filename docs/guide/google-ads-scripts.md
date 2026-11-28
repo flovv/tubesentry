@@ -76,3 +76,26 @@ function main() {
 
 * **`SHARED_LIST` Mode (Recommended):** Creates or appends to an account-level **Excluded Placement List** in the Shared Library. Applying this list to all campaigns blocks flagged channels across Video, Performance Max, and Demand Gen without hitting individual campaign limits.
 * **`CAMPAIGNS` Mode:** Targets specific campaigns matching `--campaign-name-contains`.
+
+
+---
+
+## 5. Demand Gen (Dec 1, 2026) & Creative Governance Audit Script
+
+Starting the week of **December 1, 2026**, Google removes campaign-level Display opt-outs (`target_content_network = false`) in Demand Gen — causing legacy scripts and bulk uploads to fail with `OPERATION_NOT_PERMITTED_FOR_CONTEXT` unless Display opt-outs are enforced at the ad-group level (`ALL_OWNED_AND_OPERATED_CHANNELS`).
+
+Generate a ready-to-paste audit script to inspect your account for breaking Demand Gen configs, default-on auto-generated/enhanced PMax videos (`GENERATE_ENHANCED_YOUTUBE_VIDEOS`), and Mobile App / GVP spend leakage:
+
+```bash
+tubesentry export demand-gen-audit --out demand_gen_dec2026_audit.js
+```
+
+---
+
+## 6. Enterprise Ads Data Hub (ADH) 3-Table SQL
+
+For enterprise teams auditing delivery inside Google's **Ads Data Hub** clean room, TubeSentry generates the exact 3-table `UNION ALL` query (`adh.google_ads_impressions`, `adh.google_ads_active_views`, and `adh.google_ads_creative_conversions` joined on `impression_id`) to measure **GroupM Viewability**, **Audible & Fully Visible Watchtime**, and custom **AVOC** from Q4 quartile telemetry:
+
+```bash
+tubesentry export adh --out tubesentry_adh_quality.sql --days 30
+```

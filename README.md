@@ -33,7 +33,15 @@ When running YouTube or Performance Max campaigns, broad placement algorithms fr
 * **Foreign Script Delivery:** Placements running on non-target language scripts (Cyrillic, Devanagari, Arabic, Thai) within domestic campaigns.
 * **Low-Quality Content Farms:** Automated short-form compilations designed for view arbitrage with high bounce rates.
 * **Performance Sinkholes:** Placements that exceed 3x target CPA without registering conversions.
-* **Creative Alignment Gap:** Optional analysis comparing your creative's intended target audience with the actual channels where impressions ran.
+* **GVP & Mobile App Leakage:** Third-party Google Video Partners (GVP) websites and `mobileapp::` placements outside YouTube Owned & Operated inventory where muted out-stream slots drain budgets.
+* **Creative Alignment & Sampled Video Verification:** Compares your ad creative's target audience against Top-N enriched channels and sampled video titles/descriptions to separate **On-Target ICP**, **Off-Topic / Generic**, and **Outright Waste**.
+* **Quality-Adjusted CPM (`qCPM`) & Vendor Break-Even Math:** Reveals your true cost per qualified impression (`Nominal CPM / Qualified Delivery Rate`) and calculates the exact maximum fee premium a curated inclusion vendor can charge before losing money.
+* **Attribution Inflation & 2026 Breakpoints:** Flags reports where ≥70% of conversions come from View-Through / Engaged-View attribution and annotates Google's 2026 reporting breakpoints (June 2 Total Co-view Reach, August Multi-Format Reach auto-upgrades, August 24 Public View Count overhaul).
+
+### Enterprise & Hygiene Exporters
+* **Demand Gen (Dec 1, 2026) Hygiene Script (`tubesentry export demand-gen-audit`):** Audits accounts ahead of Google's removal of campaign-level Display opt-outs (`target_content_network = false`), flags auto-generated/enhanced PMax videos, and checks Mobile App/GVP spend.
+* **Ads Data Hub (ADH) 3-Table SQL (`tubesentry export adh`):** Generates the exact `UNION ALL` query across `adh.google_ads_impressions`, `adh.google_ads_active_views`, and `adh.google_ads_creative_conversions` for GroupM viewability, Audible & Fully Visible Watchtime, and custom AVOC.
+* **Positive Inclusion Whitelists (`--out-inclusions`) & Smart Chunking (`--exclusion-mode standalone|mcc`):** Export verified On-Target channels as a positive whitelist (avoiding 10%–15% curation taxes) and auto-split reactive exclusions into 20,000-row pasteable Google Ads UI chunks (or 250k MCC shared lists).
 
 ---
 

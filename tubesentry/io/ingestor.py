@@ -86,6 +86,25 @@ COLUMN_ALIASES: dict[str, list[str]] = {
         "conversiones",
         "conversies",
     ],
+    "view_through_conversions": [
+        "view-through conv.",
+        "view-through conversions",
+        "view-through-conversions",
+        "vtc",
+    ],
+    "engaged_view_conversions": [
+        "engaged-view conv.",
+        "engaged-view conversions",
+        "engaged-view-conversions",
+        "evc",
+    ],
+    "date": [
+        "day",
+        "date",
+        "tag",
+        "week",
+        "month",
+    ],
 }
 
 
@@ -321,6 +340,9 @@ def load_placement_report(
     views_col = matched_cols.get("views")
     clicks_col = matched_cols.get("clicks")
     conv_col = matched_cols.get("conversions")
+    vtc_col = matched_cols.get("view_through_conversions")
+    evc_col = matched_cols.get("engaged_view_conversions")
+    date_col = matched_cols.get("date")
 
     for _, row in df_filtered.iterrows():
         raw_val = str(row[raw_col]).strip()
@@ -337,22 +359,30 @@ def load_placement_report(
         views_val = round(parse_localized_numeric(row.get(views_col))) if views_col else 0
         clicks_val = round(parse_localized_numeric(row.get(clicks_col))) if clicks_col else 0
         conv_val = parse_localized_numeric(row.get(conv_col)) if conv_col else 0.0
+        vtc_val = parse_localized_numeric(row.get(vtc_col)) if vtc_col else 0.0
+        evc_val = parse_localized_numeric(row.get(evc_col)) if evc_col else 0.0
+        date_val = str(row.get(date_col)).strip() if (date_col and pd.notna(row.get(date_col))) else None
 
-        rows.append(
-            {
-                "raw_placement": raw_val,
-                "channel_id": ch_id,
-                "handle_or_video_id": handle_or_vid,
-                "channel_title": title_val,
-                "placement_type": "YouTube channel" if (ch_id or "youtube.com" in raw_val) else "Website/App",
-                "impressions": impr_val,
-                "views": views_val,
-                "clicks": clicks_val,
-                "cost": round(cost_val, 2),
-                "conversions": round(conv_val, 2),
-                "currency_code": "EUR",
-            }
-        )
+        row_dict: dict[str, object] = {
+            "raw_placement": raw_val,
+            "channel_id": ch_id,
+            "handle_or_video_id": handle_or_vid,
+            "channel_title": title_val,
+            "placement_type": "YouTube channel" if (ch_id or "youtube.com" in raw_val) else "Website/App",
+            "impressions": impr_val,
+            "views": views_val,
+            "clicks": clicks_val,
+            "cost": round(cost_val, 2),
+            "conversions": round(conv_val, 2),
+            "currency_code": "EUR",
+        }
+        if vtc_col:
+            row_dict["view_through_conversions"] = round(vtc_val, 2)
+        if evc_col:
+            row_dict["engaged_view_conversions"] = round(evc_val, 2)
+        if date_col:
+            row_dict["date"] = date_val
+        rows.append(row_dict)
 
     return pd.DataFrame(rows)
 

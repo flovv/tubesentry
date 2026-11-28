@@ -97,7 +97,17 @@ def audit(
     out_65k: Path | None = typer.Option(
         None,
         "--out-65k",
-        help="Path to export full 65,000-channel protection shield CSV (Pro feature).",
+        help="Path to export full 65,000-channel (or 250k MCC) protection shield CSV (Pro feature).",
+    ),
+    out_inclusions: Path | None = typer.Option(
+        None,
+        "--out-inclusions",
+        help="Path to export verified On-Target positive inclusion whitelist CSV (Pro feature).",
+    ),
+    exclusion_mode: str = typer.Option(
+        "standalone",
+        "--exclusion-mode",
+        help="Exclusion export mode: 'standalone' (20k chunks, 65k cap) or 'mcc' (250k shared cap).",
     ),
     html: Path | None = typer.Option(
         None,
@@ -132,6 +142,8 @@ def audit(
             api_key=key,
             export_exclusions_csv=str(out_exclusions) if out_exclusions else None,
             export_65k_shield_csv=str(out_65k) if out_65k else None,
+            export_inclusions_csv=str(out_inclusions) if out_inclusions else None,
+            exclusion_mode=exclusion_mode,
             export_html_deck=str(html) if html else None,
             export_google_ads_script=str(export_script) if export_script else None,
             print_banner=True,
@@ -367,3 +379,49 @@ def export_bigquery_cmd(
 
 if __name__ == "__main__":
     app()
+
+
+@export_app.command(name="adh")
+def export_adh_cmd(
+    out_file: Path = typer.Option(
+        Path("tubesentry_adh_quality.sql"),
+        "--out",
+        "-o",
+        help="Destination path for the Ads Data Hub SQL file.",
+    ),
+    lookback_days: int = typer.Option(
+        30,
+        "--days",
+        help="Lookback window in days.",
+    ),
+) -> None:
+    """Exports an Ads Data Hub (ADH) 3-table UNION ALL SQL query for GroupM viewability, AVOC, and audible watchtime."""
+    from tubesentry.integrations import generate_adh_quality_sql
+
+    sql = generate_adh_quality_sql(lookback_days=lookback_days)
+    out_file.parent.mkdir(parents=True, exist_ok=True)
+    out_file.write_text(sql, encoding="utf-8")
+    console.print(f"[bold green][OK] Ads Data Hub SQL exported to:[/bold green] {out_file}")
+
+
+@export_app.command(name="demand-gen-audit")
+def export_demand_gen_audit_cmd(
+    out_file: Path = typer.Option(
+        Path("demand_gen_dec2026_audit.js"),
+        "--out",
+        "-o",
+        help="Destination path for the Demand Gen & Video Enhancements Google Ads Script.",
+    ),
+    dry_run: bool = typer.Option(
+        True,
+        "--dry-run/--live",
+        help="Whether the generated script defaults to dry-run preview mode.",
+    ),
+) -> None:
+    """Exports a Google Ads Script auditing Dec 1, 2026 Demand Gen Display opt-outs, auto-generated videos, and GVP leakage."""
+    from tubesentry.integrations import generate_demand_gen_hygiene_script
+
+    script_js = generate_demand_gen_hygiene_script(dry_run=dry_run)
+    out_file.parent.mkdir(parents=True, exist_ok=True)
+    out_file.write_text(script_js, encoding="utf-8")
+    console.print(f"[bold green][OK] Demand Gen Hygiene Script exported to:[/bold green] {out_file}")

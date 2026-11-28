@@ -12,6 +12,7 @@ class WasteCategory(str, Enum):
     FOREIGN_SCRIPT_LEAK = "FOREIGN_SCRIPT_LEAK"
     AI_SLOP_CLICK_FARM = "AI_SLOP_CLICK_FARM"
     PERFORMANCE_SINKHOLE = "PERFORMANCE_SINKHOLE"
+    GVP_MOBILE_APP_LEAK = "GVP_MOBILE_APP_LEAK"
 
 
 # Freebase topic IDs and Wikipedia ontology mappings from YouTube Data API v3
@@ -63,4 +64,5 @@ CATEGORY_DESCRIPTIONS: dict[WasteCategory, str] = {
     WasteCategory.FOREIGN_SCRIPT_LEAK: "Foreign language and non-Latin script leakage mismatched with campaign geotargeting.",
     WasteCategory.AI_SLOP_CLICK_FARM: "High-frequency synthetic AI content farms, faceless TTS shorts, and click arbitrage.",
     WasteCategory.PERFORMANCE_SINKHOLE: "Empirical budget bleed placements exceeding 3x Target CPA with zero conversions.",
+    WasteCategory.GVP_MOBILE_APP_LEAK: "Third-party Google Video Partners (GVP) websites and mobile apps outside YouTube Owned & Operated inventory.",
 }

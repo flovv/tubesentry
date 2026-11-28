@@ -8,14 +8,19 @@ import pandas as pd
 
 from tubesentry.contracts.schemas import AuditSummaryReport
 from tubesentry.core.auditor import run_free_audit
-from tubesentry.integrations import generate_bigquery_dts_sql, generate_google_ads_script
+from tubesentry.integrations import (
+    generate_adh_quality_sql,
+    generate_bigquery_dts_sql,
+    generate_demand_gen_hygiene_script,
+    generate_google_ads_script,
+)
 from tubesentry.io.ingestor import load_placement_report
 from tubesentry.pro import bridge
 from tubesentry.pro.bridge import dispatch_pro_audit, is_pro_available
 from tubesentry.pro.installer import install_pro
 from tubesentry.skills import get_bundled_skill_path, get_bundled_skill_text, install_skill
 
-__version__ = "0.1.2"
+__version__ = "0.2.0"
 
 
 def audit_placements(
@@ -26,6 +31,8 @@ def audit_placements(
     youtube_api_key: str | None = None,
     export_exclusions_csv: str | None = None,
     export_65k_shield_csv: str | None = None,
+    export_inclusions_csv: str | None = None,
+    exclusion_mode: str = "standalone",
     export_html_deck: str | None = None,
     export_google_ads_script: str | None = None,
     white_label_config: dict[str, Any] | None = None,
@@ -57,6 +64,8 @@ def audit_placements(
             youtube_api_key=youtube_api_key,
             export_exclusions_csv=export_exclusions_csv,
             export_65k_shield_csv=export_65k_shield_csv,
+            export_inclusions_csv=export_inclusions_csv,
+            exclusion_mode=exclusion_mode,
             export_html_deck=export_html_deck,
             white_label_config=white_label_config,
             ad_url=ad_url,
@@ -67,6 +76,7 @@ def audit_placements(
         api_key
         or export_exclusions_csv
         or export_65k_shield_csv
+        or export_inclusions_csv
         or export_html_deck
         or ad_url
         or ad_text
@@ -81,6 +91,8 @@ def audit_placements(
             youtube_api_key=youtube_api_key,
             export_exclusions_csv=export_exclusions_csv,
             export_65k_shield_csv=export_65k_shield_csv,
+            export_inclusions_csv=export_inclusions_csv,
+            exclusion_mode=exclusion_mode,
             export_html_deck=export_html_deck,
             white_label_config=white_label_config,
             ad_url=ad_url,
@@ -113,7 +125,9 @@ __all__ = [
     "AuditSummaryReport",
     "__version__",
     "audit_placements",
+    "generate_adh_quality_sql",
     "generate_bigquery_dts_sql",
+    "generate_demand_gen_hygiene_script",
     "generate_google_ads_script",
     "get_bundled_skill_path",
     "get_bundled_skill_text",

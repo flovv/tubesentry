@@ -7,8 +7,10 @@ import pandas as pd
 from rich.console import Console
 
 from tubesentry.contracts.schemas import (
+    AttributionHealthSummary,
     AuditSummaryReport,
     ClassifiedChannelRecord,
+    QualityEconomicsSummary,
     WasteCategoryBreakdown,
 )
 from tubesentry.contracts.taxonomy import CATEGORY_DESCRIPTIONS, WasteCategory
@@ -25,6 +27,107 @@ def normalize_topic_category(topic_str: str) -> str:
     else:
         topic_name = topic_str
     return topic_name.replace("_", " ").strip()
+
+
+def compute_quality_economics(
+    total_spend: float,
+    total_impressions: int,
+    total_wasted_spend: float,
+    gvp_app_spend: float = 0.0,
+    on_target_spend: float | None = None,
+    curated_target_quality: float = 0.95,
+) -> QualityEconomicsSummary:
+    """Computes Nominal CPM, Quality-Adjusted CPM (qCPM), and curated vendor break-even math."""
+    nominal_cpm = (total_spend / total_impressions * 1000.0) if total_impressions > 0 else 0.0
+    qualified_rate = (
+        max(0.01, min(1.0, (total_spend - total_wasted_spend) / total_spend))
+        if total_spend > 0
+        else 1.0
+    )
+    qualified_cpm = (nominal_cpm / qualified_rate) if nominal_cpm > 0 else 0.0
+
+    on_target_cpm: float | None = None
+    if on_target_spend is not None and total_spend > 0 and on_target_spend > 0 and nominal_cpm > 0:
+        on_target_rate = max(0.01, min(1.0, on_target_spend / total_spend))
+        on_target_cpm = round(nominal_cpm / on_target_rate, 2)
+
+    breakeven_mult = round(curated_target_quality / qualified_rate, 2) if qualified_rate > 0 else 1.0
+    breakeven_premium_pct = round(max(0.0, (breakeven_mult - 1.0) * 100.0), 1)
+    gvp_pct = round((gvp_app_spend / total_spend * 100.0), 2) if total_spend > 0 else 0.0
+
+    return QualityEconomicsSummary(
+        nominal_cpm=round(nominal_cpm, 2),
+        qualified_delivery_rate=round(qualified_rate, 4),
+        qualified_cpm=round(qualified_cpm, 2),
+        on_target_cpm=on_target_cpm,
+        curated_target_quality=curated_target_quality,
+        vendor_breakeven_multiplier=breakeven_mult,
+        vendor_breakeven_premium_pct=breakeven_premium_pct,
+        gvp_mobile_app_spend=round(gvp_app_spend, 2),
+        gvp_mobile_app_percentage=gvp_pct,
+    )
+
+
+_PLATFORM_BREAKPOINTS_2026 = [
+    (
+        "2026-06-02",
+        "2026-06-02 (Total Co-view Reach): Google Ads added modeled CTV co-viewers to 7 reach & frequency metrics — annotate dashboard trend breaks.",
+    ),
+    (
+        "2026-08-01",
+        "2026-08-01 (Multi-Format Reach Auto-Upgrade): Legacy in-stream Efficient Reach campaigns auto-upgraded to Shorts/In-Feed — blended CPM drops may mask lower attention.",
+    ),
+    (
+        "2026-08-24",
+        "2026-08-24 (Public View Count Overhaul): YouTube public views count from frame 1 — do not conflate with billable ad views (30s in-stream / 10s Shorts).",
+    ),
+]
+
+
+def analyze_attribution_and_breakpoints(df: pd.DataFrame) -> AttributionHealthSummary:
+    """Detects VTC/EVC attribution inflation and 2026 YouTube platform measurement breakpoints."""
+    total_conv = float(df["conversions"].sum()) if (not df.empty and "conversions" in df.columns) else 0.0
+    vtc = (
+        float(df["view_through_conversions"].sum())
+        if (not df.empty and "view_through_conversions" in df.columns)
+        else 0.0
+    )
+    evc = (
+        float(df["engaged_view_conversions"].sum())
+        if (not df.empty and "engaged_view_conversions" in df.columns)
+        else 0.0
+    )
+
+    denom = max(total_conv, vtc + evc)
+    vtc_evc_share = round(((vtc + evc) / denom * 100.0), 1) if denom > 0 else 0.0
+    inflation_warn = bool(denom > 0 and vtc_evc_share >= 70.0)
+    warn_msg = (
+        f"Attribution inflation risk: {vtc_evc_share}% of conversions come from View-Through/Engaged-View "
+        f"({vtc + evc:.1f} VTC+EVC vs {total_conv:.1f} total). Validate with Search Lift or geo-holdouts."
+        if inflation_warn
+        else None
+    )
+
+    breakpoints: list[str] = []
+    if not df.empty and "date" in df.columns:
+        parsed_dates = pd.to_datetime(df["date"], errors="coerce").dropna()
+        if not parsed_dates.empty:
+            min_d = parsed_dates.min()
+            max_d = parsed_dates.max()
+            for bp_str, bp_desc in _PLATFORM_BREAKPOINTS_2026:
+                bp_ts = pd.Timestamp(bp_str)
+                if min_d <= bp_ts <= max_d:
+                    breakpoints.append(bp_desc)
+
+    return AttributionHealthSummary(
+        total_conversions=round(total_conv, 2),
+        view_through_conversions=round(vtc, 2),
+        engaged_view_conversions=round(evc, 2),
+        vtc_evc_share_pct=vtc_evc_share,
+        attribution_inflation_warning=inflation_warn,
+        warning_message=warn_msg,
+        platform_breakpoints_detected=breakpoints,
+    )
 
 
 def run_free_audit(
@@ -229,7 +332,16 @@ def run_free_audit(
         )
 
     coppa_kids_spend = category_stats["MADE_FOR_KIDS"]["wasted_spend"]
+    gvp_app_spend = category_stats["GVP_MOBILE_APP_LEAK"]["wasted_spend"]
     annual_runrate = total_wasted_spend * 12.0
+
+    quality_econ = compute_quality_economics(
+        total_spend=total_spend,
+        total_impressions=total_impressions,
+        total_wasted_spend=total_wasted_spend,
+        gvp_app_spend=gvp_app_spend,
+    )
+    attr_health = analyze_attribution_and_breakpoints(df)
 
     banner_text = _build_diagnostic_banner(
         total_placements=total_placements,
@@ -269,6 +381,8 @@ def run_free_audit(
         coppa_kids_risk_spend=round(coppa_kids_spend, 2),
         annualized_recoverable_runrate=round(annual_runrate, 2),
         upgrade_prompt=banner_text,
+        quality_economics=quality_econ,
+        attribution_health=attr_health,
     )
 
 

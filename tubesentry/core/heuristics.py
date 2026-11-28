@@ -105,6 +105,26 @@ def is_ai_slop_text(text: str) -> bool:
     return bool(AI_SLOP_REGEX.search(text)) if text else False
 
 
+_DOMAIN_REGEX = re.compile(r"^[a-z0-9][a-z0-9.-]*\.[a-z]{2,}(?:/.*)?$", re.IGNORECASE)
+
+
+def is_gvp_or_mobile_app(raw_placement: str) -> tuple[bool, str]:
+    """Detects third-party Google Video Partners (GVP) websites and mobile app placements."""
+    if not raw_placement:
+        return False, ""
+    cleaned = raw_placement.strip().lower()
+    if cleaned.startswith("mobileapp::") or "play.google.com" in cleaned or "apps.apple.com" in cleaned:
+        return True, "MOBILE_APP_PLACEMENT"
+    if cleaned == "anonymous.google":
+        return True, "GVP_ANONYMOUS_PARTNER"
+    if "youtube.com" in cleaned or "youtu.be" in cleaned or cleaned.startswith(("uc", "@")):
+        return False, ""
+    stripped = re.sub(r"^https?://", "", cleaned)
+    if _DOMAIN_REGEX.match(stripped):
+        return True, "GVP_THIRD_PARTY_SITE"
+    return False, ""
+
+
 def evaluate_heuristics_detailed(
     channel_title: str,
     raw_placement: str = "",
@@ -123,6 +143,21 @@ def evaluate_heuristics_detailed(
     """
     [lang.lower()[:2] for lang in (target_languages or ["de", "en"])]
     combined_text = f"{channel_title} {raw_placement}"
+
+    # Rule 0: GVP third-party website or Mobile App placement outside YouTube O&O
+    is_gvp, gvp_sub = is_gvp_or_mobile_app(raw_placement)
+    if is_gvp:
+        return {
+            "category": "GVP_MOBILE_APP_LEAK",
+            "confidence": 0.95,
+            "reason": (
+                "Mobile App placement leakage outside YouTube O&O."
+                if gvp_sub == "MOBILE_APP_PLACEMENT"
+                else "Third-party Google Video Partners (GVP) website leakage outside YouTube O&O."
+            ),
+            "is_young_kids": False,
+            "granular_sub_category": gvp_sub,
+        }
 
     # Rule 1: MADE_FOR_KIDS & YOUNG_KIDS
     if is_made_for_kids_text(combined_text):
